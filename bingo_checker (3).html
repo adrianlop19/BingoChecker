@@ -1,0 +1,435 @@
+<div id="app-root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1420;
+    --card-bg: #1b2233;
+    --accent: #ffb703;
+    --accent2: #06d6a0;
+    --danger: #ef476f;
+    --text: #eef1f7;
+    --muted: #8a93a8;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; }
+  #app-root {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+  .card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+  }
+  .upload-label {
+    display:block;
+    text-align:center;
+    background: var(--accent);
+    color: #1b1400;
+    font-weight: 700;
+    padding: 14px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  input[type=file] { display:none; }
+  .status-line { font-size: 13px; color: var(--muted); margin-top: 8px; text-align:center; }
+  .num-input-row { display:flex; flex-direction: column; gap:8px; }
+  .num-input-row input[type=number] { width: 100%; }
+  .num-input-row button { width: 100%; }
+  input[type=number] {
+    flex: 1;
+    font-size: 28px;
+    padding: 14px;
+    border-radius: 10px;
+    border: 2px solid #2a3348;
+    background: #10151f;
+    color: var(--text);
+    text-align:center;
+    -moz-appearance: textfield;
+  }
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  button {
+    font-size: 18px;
+    font-weight: 700;
+    padding: 14px 18px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--accent2); color: #002419; }
+  .btn-secondary { background: #2a3348; color: var(--text); }
+  .called-list {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top: 12px;
+    max-height: 140px;
+    overflow-y:auto;
+  }
+  .chip {
+    background:#2a3348;
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 13px;
+  }
+  .winners { margin-top: 8px; }
+  .winner-card {
+    background: linear-gradient(135deg, #06d6a0, #049b73);
+    color: #002b1e;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    font-weight: 700;
+    animation: pop 0.35s ease;
+  }
+  @keyframes pop { from { transform: scale(0.9); opacity:0; } to { transform: scale(1); opacity:1; } }
+  .winner-title { font-size: 22px; margin-bottom: 4px; }
+  .winner-sub { font-size: 14px; font-weight: 500; opacity: 0.85; }
+  .top-bar { display:flex; justify-content: space-between; align-items:center; }
+  .reset-btn { background: var(--danger); color: white; font-size: 13px; padding: 8px 12px; }
+  .empty-state { color: var(--muted); font-size: 14px; text-align:center; padding: 10px 0; }
+  .stat { font-size: 13px; color: var(--muted); }
+  .close-item {
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    background:#232c42;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .close-item.hot { border: 1px solid var(--accent); }
+  .close-name { font-weight: 700; font-size: 14px; }
+  .close-missing { font-size: 12px; color: var(--muted); }
+  .close-badge {
+    background: var(--accent);
+    color: #1b1400;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .finish-btn { background: var(--accent); color: #1b1400; }
+  .report-summary {
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .report-pill {
+    background: #232c42;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    flex: 1;
+    min-width: 90px;
+    text-align:center;
+  }
+  .report-pill b { display:block; font-size: 18px; }
+  .report-section-title { font-size: 15px; font-weight: 700; margin: 16px 0 8px; }
+  .partial-card {
+    background:#232c42;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .partial-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .partial-numbers { font-size: 13px; color: var(--muted); word-break: break-word; }
+  .intact-list { font-size: 13px; color: var(--muted); line-height: 1.7; }
+</style>
+<script type="text/babel">
+const { useState, useMemo, useRef } = React;
+
+function App() {
+  const [cards, setCards] = useState(null); // { key: {cartonNo, serie, numbers:Set, remaining:Set} }
+  const [numberToCards, setNumberToCards] = useState({});
+  const [calledNumbers, setCalledNumbers] = useState([]);
+  const [winners, setWinners] = useState([]);
+  const [fileName, setFileName] = useState("");
+  const [error, setError] = useState("");
+  const inputRef = useRef(null);
+
+  const totalCards = cards ? Object.keys(cards).length : 0;
+
+  const handleFile = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setError("");
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      try {
+        const data = new Uint8Array(evt.target.result);
+        const wb = XLSX.read(data, { type: "array" });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+
+        const cardMap = {};
+        const numMap = {};
+
+        rows.forEach((row) => {
+          // Try to find columns flexibly (case-insensitive)
+          const keys = Object.keys(row);
+          const findKey = (target) => keys.find(k => k.toLowerCase().replace(/\s/g,'') === target);
+          const cartonKey = findKey('cartonno') || findKey('carton') || keys[0];
+          const serieKey = findKey('serie') || keys[1];
+          const numeroKey = findKey('numero') || findKey('número') || keys[2];
+
+          const cartonNo = String(row[cartonKey]).trim();
+          const serie = String(row[serieKey]).trim();
+          const numero = parseInt(row[numeroKey], 10);
+
+          if (!cartonNo || !serie || isNaN(numero)) return;
+
+          const cardKey = cartonNo + "||" + serie;
+          if (!cardMap[cardKey]) {
+            cardMap[cardKey] = { cartonNo, serie, numbers: new Set(), remaining: new Set() };
+          }
+          cardMap[cardKey].numbers.add(numero);
+          cardMap[cardKey].remaining.add(numero);
+
+          if (!numMap[numero]) numMap[numero] = [];
+          numMap[numero].push(cardKey);
+        });
+
+        if (Object.keys(cardMap).length === 0) {
+          setError("No se encontraron datos válidos. Verifica que el Excel tenga columnas CartonNo, Serie y Numero.");
+          return;
+        }
+
+        setCards(cardMap);
+        setNumberToCards(numMap);
+        setCalledNumbers([]);
+        setWinners([]);
+        setGameEnded(false);
+        setFileName(file.name);
+      } catch (err) {
+        setError("Error al leer el archivo: " + err.message);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  };
+
+  const submitNumber = () => {
+    const val = parseInt(inputRef.current.value, 10);
+    if (isNaN(val)) return;
+    inputRef.current.value = "";
+    inputRef.current.focus();
+
+    if (calledNumbers.includes(val)) return; // already called
+
+    setCalledNumbers(prev => [val, ...prev]);
+
+    const affected = numberToCards[val] || [];
+    const newWinners = [];
+
+    // Compute everything synchronously off the current `cards` closure value
+    // instead of relying on the functional setState updater, whose callback
+    // is not guaranteed to run before this function continues.
+    const updated = { ...cards };
+    affected.forEach(cardKey => {
+      const card = updated[cardKey];
+      if (!card) return;
+      const newRemaining = new Set(card.remaining);
+      newRemaining.delete(val);
+      updated[cardKey] = { ...card, remaining: newRemaining };
+      if (newRemaining.size === 0) {
+        newWinners.push({ cartonNo: card.cartonNo, serie: card.serie, key: cardKey });
+      }
+    });
+
+    setCards(updated);
+
+    if (newWinners.length > 0) {
+      setWinners(prev => {
+        const existingKeys = new Set(prev.map(w => w.key));
+        const filtered = newWinners.filter(w => !existingKeys.has(w.key));
+        return [...filtered, ...prev];
+      });
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    }
+  };
+
+  const [gameEnded, setGameEnded] = useState(false);
+
+  const stats = useMemo(() => {
+    if (!cards) return { closest: [], partial: [], intact: [] };
+    const all = Object.values(cards);
+    const arr = all.map(c => {
+      const markedNumbers = [...c.numbers].filter(n => !c.remaining.has(n)).sort((a, b) => a - b);
+      return {
+        cartonNo: c.cartonNo,
+        serie: c.serie,
+        total: c.numbers.size,
+        remaining: c.remaining.size,
+        markedCount: markedNumbers.length,
+        markedNumbers
+      };
+    });
+    const closest = arr
+      .filter(c => c.remaining > 0 && c.markedCount > 0)
+      .sort((a, b) => a.remaining - b.remaining || b.markedCount - a.markedCount)
+      .slice(0, 8);
+    const partial = arr
+      .filter(c => c.remaining > 0 && c.markedCount > 0)
+      .sort((a, b) => a.remaining - b.remaining);
+    const intact = arr.filter(c => c.markedCount === 0);
+    return { closest, partial, intact };
+  }, [cards]);
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") submitNumber();
+  };
+
+  const resetGame = () => {
+    if (!cards) return;
+    const resetCards = {};
+    Object.entries(cards).forEach(([k, c]) => {
+      resetCards[k] = { ...c, remaining: new Set(c.numbers) };
+    });
+    setCards(resetCards);
+    setCalledNumbers([]);
+    setWinners([]);
+    setGameEnded(false);
+  };
+
+  return (
+    <div>
+      <h1>🎱 Chequeo de Bingo</h1>
+      <div className="subtitle">Ingresa los números cantados y te avisaré cuando un cartón esté lleno.</div>
+
+      {!cards && (
+        <div className="card">
+          <label className="upload-label">
+            📂 Cargar Excel de cartones
+            <input type="file" accept=".xlsx,.xls,.csv" onChange={handleFile} />
+          </label>
+          <div className="status-line">Columnas esperadas: CartonNo, Serie, Numero</div>
+          {error && <div className="status-line" style={{color:'#ef476f'}}>{error}</div>}
+        </div>
+      )}
+
+      {cards && (
+        <React.Fragment>
+          <div className="card">
+            <div className="top-bar">
+              <div className="stat">📄 {fileName} — {totalCards} cartones cargados</div>
+            </div>
+            <div className="top-bar" style={{marginTop:'10px', gap:'8px'}}>
+              <button className="finish-btn" style={{flex:1}} onClick={() => setGameEnded(g => !g)}>
+                {gameEnded ? "Volver al juego" : "🏁 Finalizar juego"}
+              </button>
+              <button className="reset-btn" onClick={resetGame}>Reiniciar juego</button>
+            </div>
+          </div>
+
+          {!gameEnded && (
+          <div className="card">
+            <div className="num-input-row">
+              <input
+                type="number"
+                inputMode="numeric"
+                placeholder="Número cantado"
+                ref={inputRef}
+                onKeyDown={handleKeyDown}
+                autoFocus
+              />
+              <button className="btn-primary" onClick={submitNumber}>Ingresar</button>
+            </div>
+            <div className="status-line">{calledNumbers.length} números cantados</div>
+            <div className="called-list">
+              {calledNumbers.map((n, i) => <span className="chip" key={i}>{n}</span>)}
+            </div>
+          </div>
+          )}
+
+          {!gameEnded && (
+          <div className="card">
+            <h2 style={{fontSize:'16px', margin:'0 0 8px'}}>🔥 Cartones más cerca de completarse</h2>
+            {stats.closest.length === 0 && <div className="empty-state">Aún no hay cartones con números marcados.</div>}
+            {stats.closest.map((c, i) => (
+              <div className={"close-item" + (c.remaining === 1 ? " hot" : "")} key={i}>
+                <div>
+                  <div className="close-name">Cartón {c.cartonNo} — Serie {c.serie}</div>
+                  <div className="close-missing">{c.markedCount}/{c.total} marcados</div>
+                </div>
+                <div className="close-badge">
+                  {c.remaining === 1 ? "¡Falta 1!" : `Faltan ${c.remaining}`}
+                </div>
+              </div>
+            ))}
+          </div>
+          )}
+
+          {!gameEnded && (
+          <div className="card">
+            <h2 style={{fontSize:'16px', margin:'0 0 8px'}}>🏆 Cartones ganadores</h2>
+            {winners.length === 0 && <div className="empty-state">Aún no hay ningún cartón lleno.</div>}
+            <div className="winners">
+              {winners.map((w, i) => (
+                <div className="winner-card" key={i}>
+                  <div className="winner-title">¡BINGO!</div>
+                  <div className="winner-sub">Cartón No. {w.cartonNo} — Serie {w.serie}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          )}
+
+          {gameEnded && (
+          <div className="card">
+            <h2 style={{fontSize:'17px', margin:'0 0 12px'}}>📊 Reporte final</h2>
+            <div className="report-summary">
+              <div className="report-pill"><b>{totalCards}</b>Total</div>
+              <div className="report-pill"><b>{winners.length}</b>Bingos</div>
+              <div className="report-pill"><b>{stats.partial.length}</b>Parciales</div>
+              <div className="report-pill"><b>{stats.intact.length}</b>Intactos</div>
+            </div>
+
+            <div className="report-section-title">🏆 Cartones ganadores ({winners.length})</div>
+            {winners.length === 0 && <div className="empty-state">Ninguno.</div>}
+            {winners.map((w, i) => (
+              <div className="partial-card" key={i}>
+                <div className="partial-name">Cartón {w.cartonNo} — Serie {w.serie}</div>
+              </div>
+            ))}
+
+            <div className="report-section-title">🟡 Cartones marcados parcialmente ({stats.partial.length})</div>
+            {stats.partial.length === 0 && <div className="empty-state">Ninguno.</div>}
+            {stats.partial.map((c, i) => (
+              <div className="partial-card" key={i}>
+                <div className="partial-name">Cartón {c.cartonNo} — Serie {c.serie} ({c.markedCount}/{c.total})</div>
+                <div className="partial-numbers">Números marcados: {c.markedNumbers.join(", ")}</div>
+              </div>
+            ))}
+
+            <div className="report-section-title">⚪ Cartones intactos ({stats.intact.length})</div>
+            {stats.intact.length === 0 && <div className="empty-state">Ninguno.</div>}
+            <div className="intact-list">
+              {stats.intact.map((c, i) => (
+                <span key={i}>Cartón {c.cartonNo} - Serie {c.serie}{i < stats.intact.length - 1 ? ", " : ""}</span>
+              ))}
+            </div>
+          </div>
+          )}
+        </React.Fragment>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('app-root')).render(<App />);
+</script>
